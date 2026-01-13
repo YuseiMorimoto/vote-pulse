@@ -76,8 +76,16 @@ export function SupportRatePieChart({ stats, total }: SupportRateChartsProps) {
                         outerRadius={100}
                         paddingAngle={2}
                         dataKey="value"
-                        label={({ name, percentage }) =>
-                            percentage > 3 ? `${name} ${percentage}%` : ""
+                        label={({
+                            name,
+                            percent,
+                        }: {
+                            name?: string;
+                            percent?: number;
+                        }) =>
+                            percent && percent > 0.03
+                                ? `${name} ${Math.round(percent * 100)}%`
+                                : ""
                         }
                         labelLine={false}
                     >
