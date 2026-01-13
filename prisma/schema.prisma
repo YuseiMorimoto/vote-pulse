@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Party {
+  id        String   @id @default(cuid())
+  name      String   // 正式名称
+  shortName String   // 略称
+  color     String   // グラフ表示用カラー
+  order     Int      // 表示順
+  votes     Vote[]
+  createdAt DateTime @default(now())
+}
+
+model AgeGroup {
+  id        String   @id @default(cuid())
+  label     String   // 表示ラベル（例: "20代"）
+  minAge    Int      // 最小年齢
+  maxAge    Int      // 最大年齢（999 = 上限なし）
+  order     Int      // 表示順
+  votes     Vote[]
+  createdAt DateTime @default(now())
+}
+
+model Vote {
+  id         String   @id @default(cuid())
+  partyId    String
+  party      Party    @relation(fields: [partyId], references: [id])
+  ageGroupId String
+  ageGroup   AgeGroup @relation(fields: [ageGroupId], references: [id])
+  voterId    String   // 匿名投票者ID（localStorage）
+  votedAt    DateTime @default(now())
+  voteDate   String   // 投票日（YYYY-MM-DD形式、1日1回制限用）
+
+  @@unique([voterId, voteDate]) // 1日1回の投票制限
+  @@index([partyId])
+  @@index([ageGroupId])
+  @@index([voteDate])
+}

@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 支持率リアルタイム - 政党支持率リアルタイム投票
 
-## Getting Started
+日本の政党支持率をリアルタイムで可視化するシンプルな投票サイト。
 
-First, run the development server:
+ログイン不要、2ステップで投票完了、結果は即座にグラフで確認。
+
+## 特徴
+
+- **リアルタイム更新** - Socket.io による即座の結果反映
+- **シンプルな投票** - 年齢層→政党の2ステップで完了
+- **美しいグラフ** - 円グラフ・棒グラフで視覚的に確認
+- **年齢層別フィルター** - 世代別の支持率を比較
+- **1日1回制限** - 公平性を保つ投票制限
+- **投票履歴** - 自分の投票履歴を確認可能
+
+## 技術スタック
+
+- Next.js 16 + TypeScript
+- Tailwind CSS 4
+- Prisma + SQLite
+- Socket.io（リアルタイム更新）
+- Recharts（グラフ）
+
+## セットアップ
 
 ```bash
+# 依存関係をインストール
+npm install
+
+# データベースをセットアップ（政党・年齢層の初期データ含む）
+npm run db:reset
+
+# 開発サーバーを起動
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+[http://localhost:3000](http://localhost:3000) でアクセス
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 対応政党
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. 自由民主党
+2. 立憲民主党
+3. 日本維新の会
+4. 公明党
+5. 日本共産党
+6. 国民民主党
+7. れいわ新選組
+8. 社会民主党
+9. 参政党
+10. その他・無所属
+11. 支持政党なし
 
-## Learn More
+## 年齢層
 
-To learn more about Next.js, take a look at the following resources:
+- 10代
+- 20代
+- 30代
+- 40代
+- 50代
+- 60代以上
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## スクリプト
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm run dev        # 開発サーバー起動（Socket.io対応）
+npm run build      # プロダクションビルド
+npm run start      # プロダクションサーバー起動
+npm run db:reset   # DBリセット + シードデータ投入
+npm run db:studio  # Prisma Studio起動
+```
