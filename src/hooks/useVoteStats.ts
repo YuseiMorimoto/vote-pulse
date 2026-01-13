@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { VoteStatsResponse } from "@/types/vote";
-import { getSocket } from "@/lib/socket";
+import { getSupabase } from "@/lib/supabase";
 
 export function useVoteStats(ageGroupId?: string) {
     const [data, setData] = useState<VoteStatsResponse | null>(null);
@@ -30,15 +30,45 @@ export function useVoteStats(ageGroupId?: string) {
     useEffect(() => {
         fetchStats();
 
-        // Socket.ioでリアルタイム更新を受信
-        const socket = getSocket();
+        // Supabase Realtimeでvotesテーブルの変更を監視
+        let channel: ReturnType<typeof getSupabase>["channel"] extends (
+            name: string
+        ) => infer R
+            ? R
+            : never;
 
-        socket.on("vote-update", () => {
-            fetchStats();
-        });
+        try {
+            const supabase = getSupabase();
+            channel = supabase
+                .channel("votes-changes")
+                .on(
+                    "postgres_changes",
+                    {
+                        event: "INSERT",
+                        schema: "public",
+                        table: "Vote",
+                    },
+                    () => {
+                        // 新しい投票があったら再取得
+                        fetchStats();
+                    }
+                )
+                .subscribe();
+        } catch {
+            // Supabaseが設定されていない場合はポーリングにフォールバック
+            const interval = setInterval(fetchStats, 10000);
+            return () => clearInterval(interval);
+        }
 
         return () => {
-            socket.off("vote-update");
+            if (channel) {
+                try {
+                    const supabase = getSupabase();
+                    supabase.removeChannel(channel);
+                } catch {
+                    // ignore
+                }
+            }
         };
     }, [fetchStats]);
 

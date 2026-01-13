@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { Server as SocketIOServer } from "socket.io";
+
+export const dynamic = "force-dynamic";
 
 // POST: 投票を送信
 export async function POST(request: NextRequest) {
@@ -70,12 +71,6 @@ export async function POST(request: NextRequest) {
                 ageGroup: true,
             },
         });
-
-        // Socket.ioでリアルタイム通知
-        const io = (global as typeof globalThis & { io?: SocketIOServer }).io;
-        if (io) {
-            io.emit("vote-update", { partyId, ageGroupId });
-        }
 
         return NextResponse.json({
             message: "Vote submitted successfully",

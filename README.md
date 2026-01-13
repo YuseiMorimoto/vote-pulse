@@ -6,7 +6,7 @@
 
 ## 特徴
 
-- **リアルタイム更新** - Socket.io による即座の結果反映
+- **リアルタイム更新** - Supabase Realtime による即座の結果反映
 - **シンプルな投票** - 年齢層→政党の2ステップで完了
 - **美しいグラフ** - 円グラフ・棒グラフで視覚的に確認
 - **年齢層別フィルター** - 世代別の支持率を比較
@@ -17,24 +17,70 @@
 
 - Next.js 16 + TypeScript
 - Tailwind CSS 4
-- Prisma + SQLite
-- Socket.io（リアルタイム更新）
+- Prisma + PostgreSQL (Supabase)
+- Supabase Realtime（リアルタイム更新）
 - Recharts（グラフ）
+- Vercel（ホスティング）
 
 ## セットアップ
+
+### 1. Supabaseプロジェクトを作成
+
+1. [Supabase](https://supabase.com) でアカウント作成
+2. 新しいプロジェクトを作成（リージョン: Tokyo推奨）
+3. プロジェクトの初期化を待つ
+
+### 2. 環境変数を設定
+
+`.env` ファイルを作成し、以下の値を設定：
+
+```env
+# Prisma用（Supabase Dashboard > Project Settings > Database）
+# "Connection string" の URI をコピー（Transaction pooler推奨）
+DATABASE_URL="postgresql://postgres.[PROJECT-REF]:[PASSWORD]@aws-0-ap-northeast-1.pooler.supabase.com:6543/postgres?pgbouncer=true"
+
+# 直接接続URL（マイグレーション用）
+# "Connection string" の Session pooler または Direct の URI
+DIRECT_URL="postgresql://postgres.[PROJECT-REF]:[PASSWORD]@aws-0-ap-northeast-1.pooler.supabase.com:5432/postgres"
+
+# Supabaseクライアント用（Project Settings > API）
+NEXT_PUBLIC_SUPABASE_URL="https://[PROJECT-REF].supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY="your-anon-key"
+```
+
+### 3. データベースをセットアップ
 
 ```bash
 # 依存関係をインストール
 npm install
 
-# データベースをセットアップ（政党・年齢層の初期データ含む）
-npm run db:reset
+# スキーマをSupabaseにプッシュ
+npm run db:push
 
-# 開発サーバーを起動
+# 初期データ（政党・年齢層）を投入
+npm run db:seed
+```
+
+### 4. Supabase Realtimeを有効化
+
+Supabase Dashboard で:
+1. Database > Replication に移動
+2. `Vote` テーブルの Realtime を有効化
+
+### 5. 開発サーバーを起動
+
+```bash
 npm run dev
 ```
 
 [http://localhost:3000](http://localhost:3000) でアクセス
+
+## Vercelへのデプロイ
+
+1. GitHubにリポジトリをプッシュ
+2. Vercelでプロジェクトをインポート
+3. 環境変数を設定（上記4つ全て）
+4. デプロイ
 
 ## 対応政党
 
@@ -62,9 +108,10 @@ npm run dev
 ## スクリプト
 
 ```bash
-npm run dev        # 開発サーバー起動（Socket.io対応）
+npm run dev        # 開発サーバー起動
 npm run build      # プロダクションビルド
 npm run start      # プロダクションサーバー起動
-npm run db:reset   # DBリセット + シードデータ投入
+npm run db:push    # スキーマをDBにプッシュ
+npm run db:seed    # 初期データ投入
 npm run db:studio  # Prisma Studio起動
 ```
