@@ -23,7 +23,11 @@ export default function HomePage() {
         selectedAgeGroup || undefined
     );
     const voterId = useVoterId();
-    const { hasVotedToday, todayVote, refetch: refetchVoteCheck } = useVoteCheck(voterId);
+    const {
+        hasVotedToday,
+        todayVote,
+        refetch: refetchVoteCheck,
+    } = useVoteCheck(voterId);
 
     useEffect(() => {
         // 年齢層マスタを取得
@@ -109,9 +113,13 @@ export default function HomePage() {
                     </Card>
                     <Card className="text-center">
                         <div className="text-3xl font-bold text-green-600">
-                            {isLoading ? "-" : data?.todayTotal.toLocaleString()}
+                            {isLoading
+                                ? "-"
+                                : data?.todayTotal.toLocaleString()}
                         </div>
-                        <div className="text-sm text-gray-600">本日の投票数</div>
+                        <div className="text-sm text-gray-600">
+                            本日の投票数
+                        </div>
                     </Card>
                 </div>
 
